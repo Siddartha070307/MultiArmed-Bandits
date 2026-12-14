@@ -39,8 +39,7 @@ class UCB1: #implementing UCB1
 
         # Step 1: Check for unplayed arms
         unplayed_arms = np.flatnonzero(self.N == 0)
-        # Step 2: If unplayed arms exist,
-        # randomly select one
+        # Step 2: If unplayed arms exist, randomly select one
         if len(unplayed_arms) > 0:
             return self.rng.choice(unplayed_arms)
 
@@ -60,7 +59,6 @@ class UCB1: #implementing UCB1
 
         # Update total time step
         self.t += 1
-
         # Increment arm pull count
         self.N[arm] += 1
 
