@@ -1,5 +1,4 @@
 import numpy as np
-
 class BanditEnv:
     def __init__(self, k=10, seed=0):
         self.rng = np.random.default_rng(seed)
