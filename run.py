@@ -86,7 +86,7 @@ def run_experiment(
 if __name__ == "__main__":
 
     env_kwargs = {"k": 10}
-    steps = 5000
+    steps = 10000
     seeds = 200
 
     algorithms = {
