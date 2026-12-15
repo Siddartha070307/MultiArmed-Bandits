@@ -1,3 +1,4 @@
+
 import numpy as np
 from env import BanditEnv
 from agents import EpsilonGreedy, UCB1, ThompsonSampling
@@ -11,10 +12,13 @@ def run_experiment(
     steps=5000,
     seeds=200
 ):
+    if seeds < 2:
+        raise ValueError("At least 2 seeds are required")
 
-    # Store results from every experiment
+    # Store results from every seed
     all_regrets = []
-    all_optimal_picks = []
+    all_cumulative_optimal = []
+    all_instantaneous_optimal = []
 
     for seed in range(seeds):
 
@@ -32,12 +36,13 @@ def run_experiment(
         )
 
         # Find the true best arm
-        best_arm = np.argmax(env.probs)
-        best_prob = env.probs[best_arm]
+        best_arm = env.best_arm
+        best_prob = env.best_prob
 
         # Store results for this experiment
         regrets = np.zeros(steps)
-        optimal_picks = np.zeros(steps)
+        cumulative_optimal = np.zeros(steps)
+        instantaneous_optimal = np.zeros(steps)
 
         cumulative_regret = 0
         optimal_count = 0
@@ -57,29 +62,63 @@ def run_experiment(
             regret = best_prob - env.probs[arm]
             cumulative_regret += regret
 
-            if arm == best_arm:
-                optimal_count += 1
+            # Check whether the selected arm is optimal
+            optimal_pick = 1 if arm == best_arm else 0
+
+            optimal_count += optimal_pick
 
             # Record cumulative regret
             regrets[t] = cumulative_regret
 
-            # Record optimal selection percentage
-            optimal_picks[t] = (
+            # Record cumulative optimal selection percentage
+            cumulative_optimal[t] = (
                 optimal_count / (t + 1)
             ) * 100
 
-        all_regrets.append(regrets)
-        all_optimal_picks.append(optimal_picks)
+            # Record instantaneous optimal selection
+            instantaneous_optimal[t] = optimal_pick
 
-    # Average across all experiments
+        all_regrets.append(regrets)
+        all_cumulative_optimal.append(cumulative_optimal)
+        all_instantaneous_optimal.append(instantaneous_optimal)
+
+    # Convert lists into NumPy arrays
+    all_regrets = np.array(all_regrets)
+    all_cumulative_optimal = np.array(all_cumulative_optimal)
+    all_instantaneous_optimal = np.array(all_instantaneous_optimal)
+
+    # Calculate means across seeds
     mean_regret = np.mean(all_regrets, axis=0)
 
-    mean_optimal_picks = np.mean(
-        all_optimal_picks,
-        axis=0
+    mean_cumulative_optimal = np.mean(
+        all_cumulative_optimal, axis=0
     )
 
-    return mean_regret, mean_optimal_picks
+    mean_instantaneous_optimal = np.mean(
+        all_instantaneous_optimal, axis=0
+    )
+
+    # Calculate standard deviations across seeds
+    std_regret = np.std(all_regrets, axis=0, ddof=1)
+
+    std_cumulative_optimal = np.std(
+        all_cumulative_optimal, axis=0, ddof=1
+    )
+
+    std_instantaneous_optimal = np.std(
+        all_instantaneous_optimal, axis=0, ddof=1
+    )
+
+    return {
+        "mean_regret": mean_regret,
+        "std_regret": std_regret,
+
+        "mean_cumulative_optimal": mean_cumulative_optimal,
+        "std_cumulative_optimal": std_cumulative_optimal,
+
+        "mean_instantaneous_optimal": mean_instantaneous_optimal,
+        "std_instantaneous_optimal": std_instantaneous_optimal
+    }
 
 
 if __name__ == "__main__":
@@ -111,7 +150,7 @@ if __name__ == "__main__":
 
         print(f"Running {name}...")
 
-        regret, optimal = run_experiment(
+        data = run_experiment(
             agent_class,
             env_kwargs,
             agent_kwargs,
@@ -119,55 +158,116 @@ if __name__ == "__main__":
             seeds
         )
 
-        results[name] = {
-            "regret": regret,
-            "optimal": optimal
-        }
+        results[name] = data
 
-        print("Final cumulative regret:", regret[-1])
         print(
-            "Final optimal selection percentage:",
-            optimal[-1]
+            "Final cumulative regret:",
+            data["mean_regret"][-1]
         )
-        print("-" * 40)
 
-    # X-axis: Number of steps
+        print(
+            "Final cumulative optimal selection percentage:",
+            data["mean_cumulative_optimal"][-1]
+        )
+
+        print(
+            "Final instantaneous optimal selection percentage:",
+            data["mean_instantaneous_optimal"][-1] * 100
+        )
+
+        print("-" * 40)
+    # X-axis
     x = np.arange(1, steps + 1)
 
-    plt.figure(figsize=(10, 6))  #cummulative regret graph
+    # 95% confidence interval multiplier
+    confidence_multiplier = 1.96 / np.sqrt(seeds)
+
+    # --------------------------------
+    # Graph 1: Cumulative Regret
+    # --------------------------------
+
+    plt.figure(figsize=(10, 6))
 
     for name, data in results.items():
-        plt.plot(
+
+        mean = data["mean_regret"]
+        std = data["std_regret"]
+
+        margin = confidence_multiplier * std
+
+        plt.plot(x, mean, label=name)
+
+        plt.fill_between(
             x,
-            data["regret"],
-            label=name
+            mean - margin,
+            mean + margin,
+            alpha=0.15
         )
 
     plt.xlabel("Steps")
     plt.ylabel("Average Cumulative Regret")
-    plt.title("Cumulative Regret Comparison")
-
+    plt.title("Cumulative Regret Comparison (95% CI)")
+    plt.xlim(0, steps)
     plt.legend()
     plt.grid(True)
     plt.tight_layout()
-
     plt.show()
+    # --------------------------------
+    # Graph 2: Cumulative Optimal Selection
+    # --------------------------------
 
-    plt.figure(figsize=(10, 6)) #Optimal arm graph
+    plt.figure(figsize=(10, 6))
 
     for name, data in results.items():
-        plt.plot(
+
+        mean = data["mean_cumulative_optimal"]
+        std = data["std_cumulative_optimal"]
+
+        margin = confidence_multiplier * std
+
+        plt.plot(x, mean, label=name)
+
+        plt.fill_between(
             x,
-            data["optimal"],
-            label=name
+            mean - margin,
+            mean + margin,
+            alpha=0.15
         )
 
     plt.xlabel("Steps")
-    plt.ylabel("Optimal Arm Selection (%)")
-    plt.title("Optimal Arm Selection Comparison")
-
+    plt.ylabel("Cumulative Optimal Arm Selection (%)")
+    plt.title("Cumulative Optimal Selection (95% CI)")
+    plt.xlim(0, steps)
     plt.legend()
     plt.grid(True)
     plt.tight_layout()
+    plt.show()
 
+
+    plt.figure(figsize=(10, 6))
+
+    for name, data in results.items():
+
+        mean = data["mean_instantaneous_optimal"]
+        std = data["std_instantaneous_optimal"]
+
+        margin = confidence_multiplier * std
+
+        plt.plot(x, mean * 100, label=name)
+
+        plt.fill_between(
+            x,
+            (mean - margin) * 100,
+            (mean + margin) * 100,
+            alpha=0.15
+        )
+
+    plt.xlabel("Steps")
+    plt.ylabel("Instantaneous Optimal Arm Selection (%)")
+    plt.title("Instantaneous Optimal Selection (95% CI)")
+    plt.xlim(0, steps)
+    plt.ylim(0, 100)
+    plt.legend()
+    plt.grid(True)
+    plt.tight_layout()
     plt.show()
