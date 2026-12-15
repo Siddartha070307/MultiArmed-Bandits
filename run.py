@@ -1,7 +1,9 @@
 
 import numpy as np
 from env import BanditEnv
-from agents import EpsilonGreedy,UCB1,ThompsonSampling
+from agents import EpsilonGreedy, UCB1, ThompsonSampling
+import matplotlib.pyplot as plt
+
 
 def run_experiment(
     agent_class,
@@ -16,6 +18,7 @@ def run_experiment(
     all_optimal_picks = []
 
     for seed in range(seeds):
+
         # Create a fresh environment
         env = BanditEnv(
             **env_kwargs,
@@ -41,6 +44,7 @@ def run_experiment(
         optimal_count = 0
 
         for t in range(steps):
+
             # Agent selects an arm
             arm = agent.select_arm()
 
@@ -67,6 +71,7 @@ def run_experiment(
 
         all_regrets.append(regrets)
         all_optimal_picks.append(optimal_picks)
+
     # Average across all experiments
     mean_regret = np.mean(all_regrets, axis=0)
 
@@ -77,7 +82,9 @@ def run_experiment(
 
     return mean_regret, mean_optimal_picks
 
+
 if __name__ == "__main__":
+
     env_kwargs = {"k": 10}
     steps = 5000
     seeds = 200
@@ -119,5 +126,49 @@ if __name__ == "__main__":
         }
 
         print("Final cumulative regret:", regret[-1])
-        print("Final optimal selection percentage:", optimal[-1])
+        print(
+            "Final optimal selection percentage:",
+            optimal[-1]
+        )
         print("-" * 40)
+
+    # X-axis: Number of steps
+    x = np.arange(1, steps + 1)
+
+    plt.figure(figsize=(10, 6))  #cummulative regret graph
+
+    for name, data in results.items():
+        plt.plot(
+            x,
+            data["regret"],
+            label=name
+        )
+
+    plt.xlabel("Steps")
+    plt.ylabel("Average Cumulative Regret")
+    plt.title("Cumulative Regret Comparison")
+
+    plt.legend()
+    plt.grid(True)
+    plt.tight_layout()
+
+    plt.show()
+
+    plt.figure(figsize=(10, 6)) #Optimal arm graph
+
+    for name, data in results.items():
+        plt.plot(
+            x,
+            data["optimal"],
+            label=name
+        )
+
+    plt.xlabel("Steps")
+    plt.ylabel("Optimal Arm Selection (%)")
+    plt.title("Optimal Arm Selection Comparison")
+
+    plt.legend()
+    plt.grid(True)
+    plt.tight_layout()
+
+    plt.show()
