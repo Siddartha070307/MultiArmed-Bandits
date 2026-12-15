@@ -66,3 +66,32 @@ class UCB1: #implementing UCB1
         self.Q[arm] += (
             reward - self.Q[arm]
         ) / self.N[arm]
+
+class ThompsonSampling:
+    def __init__(self,k,seed=None):
+        self.k = k
+        self.rng = np.random_default_rng(seed)
+        self.alpha = np.ones(k)
+        self.beta = np.ones(k)
+
+    def select_arm(self):
+        # Sample from Beta distribution
+        samples = self.rng.beta(
+            self.alpha,
+            self.beta
+        )
+
+        # Find maximum sampled value
+        best_arms = np.flatnonzero(
+            samples == np.max(samples)
+        )
+
+        # Randomly break ties
+        return self.rng.choice(best_arms)
+
+    def update(self, arm, reward):
+
+        if reward == 1:
+            self.alpha[arm] += 1
+        else:
+            self.beta[arm] += 1
