@@ -1,4 +1,3 @@
-
 import numpy as np
 from env import BanditEnv
 from agents import EpsilonGreedy, UCB1, ThompsonSampling
@@ -21,7 +20,6 @@ def run_experiment(
     all_instantaneous_optimal = []
 
     for seed in range(seeds):
-
         # Create a fresh environment
         env = BanditEnv(
             **env_kwargs,
@@ -48,7 +46,6 @@ def run_experiment(
         optimal_count = 0
 
         for t in range(steps):
-
             # Agent selects an arm
             arm = agent.select_arm()
 
@@ -58,16 +55,12 @@ def run_experiment(
             # Agent learns
             agent.update(arm, reward)
 
-            # Calculate instantaneous regret
             regret = best_prob - env.probs[arm]
             cumulative_regret += regret
 
-            # Check whether the selected arm is optimal
             optimal_pick = 1 if arm == best_arm else 0
 
             optimal_count += optimal_pick
-
-            # Record cumulative regret
             regrets[t] = cumulative_regret
 
             # Record cumulative optimal selection percentage
