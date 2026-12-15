@@ -1,4 +1,3 @@
-
 import numpy as np
 from env import BanditEnv
 from agents import EpsilonGreedy, UCB1, ThompsonSampling
@@ -27,7 +26,7 @@ def run_experiment(
 
         # Create a fresh agent
         agent = agent_class(
-            k=env_kwargs["k"],
+            k=env.k,
             **agent_kwargs,
             seed=seed + 10000
         )
