@@ -70,9 +70,9 @@ class UCB1: #implementing UCB1
 class ThompsonSampling:
     def __init__(self,k,seed=None):
         self.k = k
-        self.rng = np.random_default_rng(seed)
-        self.alpha = np.ones(k)
-        self.beta = np.ones(k)
+        self.rng = np.random.default_rng(seed)
+        self.alpha = np.ones(k,dtype=int)
+        self.beta = np.ones(k,dtype=int)
 
     def select_arm(self):
         # Sample from Beta distribution
