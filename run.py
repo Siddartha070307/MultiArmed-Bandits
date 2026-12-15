@@ -86,7 +86,7 @@ def run_experiment(
 if __name__ == "__main__":
 
     env_kwargs = {"k": 10}
-    steps = 10000
+    steps = 5000
     seeds = 200
 
     algorithms = {
@@ -97,7 +97,7 @@ if __name__ == "__main__":
 
         "UCB1": (
             UCB1,
-            {"c": 2}
+            {"c": 1}
         ),
 
         "Thompson Sampling": (
