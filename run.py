@@ -119,6 +119,15 @@ if __name__ == "__main__":
     env_kwargs = {"k": 10}
     steps = 5000
     seeds = 200
+    epsilon_configs = {
+    "Epsilon = 0.01": {"epsilon": 0.01},
+    "Epsilon = 0.1": {"epsilon": 0.1},
+    "Epsilon = 0.3": {"epsilon": 0.3},
+    "Decaying Epsilon": {
+        "decay": True,
+        "epsilon_min": 0.01
+    }
+}
 
     algorithms = {
         "Epsilon-Greedy": (
@@ -166,6 +175,32 @@ if __name__ == "__main__":
         print(
             "Final instantaneous optimal selection percentage:",
             data["mean_instantaneous_optimal"][-1] * 100
+        )
+
+        print("-" * 40)
+            # --------------------------------
+    # Epsilon Sweep Experiment
+    # --------------------------------
+
+    epsilon_results = {}
+
+    for name, agent_kwargs in epsilon_configs.items():
+
+        print(f"Running {name}...")
+
+        data = run_experiment(
+            EpsilonGreedy,
+            env_kwargs,
+            agent_kwargs,
+            steps,
+            seeds
+        )
+
+        epsilon_results[name] = data
+
+        print(
+            "Final cumulative regret:",
+            data["mean_regret"][-1]
         )
 
         print("-" * 40)
