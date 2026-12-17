@@ -39,3 +39,32 @@ print("Optimal arm selections:",
 
 print("Optimal selection percentage:",
       optimal_picks / steps * 100)
+decay_agent = EpsilonGreedy(
+    k=10,
+    decay=True,
+    epsilon_min=0.01,
+    seed=42
+)
+
+print("\nEpsilon decay test:")
+
+for t in [0, 3, 24, 99, 399, 2499, 4999, 9999]:
+    epsilon = max(
+        decay_agent.epsilon_min,
+        1 / np.sqrt(t + 1)
+    )
+    print(f"Step {t+1}: epsilon = {epsilon:.4f}")
+
+# Constant alpha test
+alpha_agent = EpsilonGreedy(
+    k=2,
+    epsilon=0.1,
+    alpha=0.1,
+    seed=42
+)
+
+alpha_agent.update(0, 1)
+alpha_agent.update(0, 0)
+
+print("\nConstant alpha test:")
+print("Q values:", alpha_agent.Q)
