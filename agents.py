@@ -1,26 +1,80 @@
 import numpy as np
+
 class EpsilonGreedy:
-    def __init__(self, k, epsilon, seed=0):
+    def __init__(
+        self,
+        k,
+        epsilon=0.1,
+        decay=False,
+        epsilon_min=0.01,
+        alpha=None,
+        seed=0
+    ):
+        if k <= 0:
+            raise ValueError("k must be positive")
+
+        if not 0 <= epsilon <= 1:
+            raise ValueError("epsilon must be between 0 and 1")
+
+        if not 0 <= epsilon_min <= 1:
+            raise ValueError("epsilon_min must be between 0 and 1")
+
+        if alpha is not None and not 0 < alpha <= 1:
+            raise ValueError("alpha must be in (0, 1]")
+
         self.k = k
         self.epsilon = epsilon
+        self.decay = decay
+        self.epsilon_min = epsilon_min
+        self.alpha = alpha
+
         self.rng = np.random.default_rng(seed)
+
         self.Q = np.zeros(k)
-        self.N = np.zeros(k,dtype=int)
-        # self.k, self.epsilon, self.rng, self.Q, self.N
+        self.N = np.zeros(k, dtype=int)
+
+        self.t = 0
 
     def select_arm(self):
-        if self.rng.random()<self.epsilon:
+
+        # Calculate current exploration probability
+        if self.decay:
+            current_epsilon = max(
+                self.epsilon_min,
+                1 / np.sqrt(self.t + 1)
+            )
+        else:
+            current_epsilon = self.epsilon
+
+        self.t += 1
+
+        # Exploration
+        if self.rng.random() < current_epsilon:
             return self.rng.integers(self.k)
-        best_arms = np.flatnonzero(self.Q == np.max(self.Q))
+
+        # Exploitation with random tie-breaking
+        best_arms = np.flatnonzero(
+            self.Q == np.max(self.Q)
+        )
+
         return self.rng.choice(best_arms)
-        # with probability epsilon: random arm
-        # else: best Q, ties broken randomly
 
     def update(self, arm, reward):
-        self.N[arm]+=1
-        self.Q[arm]+=(reward-self.Q[arm])/self.N[arm]
-        # N[arm] += 1
-        # Q[arm] += (reward - Q[arm]) / N[arm] ---> update arm
+
+        self.N[arm] += 1
+
+        # Constant step-size update
+        if self.alpha is not None:
+            self.Q[arm] += self.alpha * (
+                reward - self.Q[arm]
+            )
+
+        # Sample-average update
+        else:
+            self.Q[arm] += (
+                reward - self.Q[arm]
+            ) / self.N[arm]
+
     
 
 class UCB1: #implementing UCB1
