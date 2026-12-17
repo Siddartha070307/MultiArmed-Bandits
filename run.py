@@ -117,8 +117,8 @@ def run_experiment(
 if __name__ == "__main__":
 
     env_kwargs = {"k": 10}
-    steps = 5000
-    seeds = 200
+    steps = 50000
+    seeds = 50
     epsilon_configs = {
     "Epsilon = 0.01": {"epsilon": 0.01},
     "Epsilon = 0.1": {"epsilon": 0.1},
