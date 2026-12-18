@@ -116,7 +116,7 @@ def run_experiment(
 
 if __name__ == "__main__":
 
-    env_kwargs = {"k": 10}
+    env_kwargs = {"probs": [0.50] * 9 + [0.55]}
     steps = 5000
     seeds = 200
     epsilon_configs = {
