@@ -210,6 +210,32 @@ if __name__ == "__main__":
         )
 
         print("-" * 40)
+    # --------------------------------
+    # UCB Parameter Sweep
+    # --------------------------------
+
+    ucb_results = {}
+
+    for name, agent_kwargs in ucb_configs.items():
+
+        print(f"Running {name}...")
+
+        data = run_experiment(
+            UCB1,
+            env_kwargs,
+            agent_kwargs,
+            steps,
+            seeds
+        )
+
+        ucb_results[name] = data
+
+        print(
+            "Final cumulative regret:",
+            data["mean_regret"][-1]
+        )
+
+        print("-" * 40)
     # X-axis
     x = np.arange(1, steps + 1)
 
@@ -301,6 +327,37 @@ if __name__ == "__main__":
     plt.title("Instantaneous Optimal Selection (95% CI)")
     plt.xlim(0, steps)
     plt.ylim(0, 100)
+    plt.legend()
+    plt.grid(True)
+    plt.tight_layout()
+    plt.show()
+
+        # --------------------------------
+    # Graph 5: UCB Parameter Sweep
+    # --------------------------------
+
+    plt.figure(figsize=(10, 6))
+
+    for name, data in ucb_results.items():
+
+        mean = data["mean_regret"]
+        std = data["std_regret"]
+
+        margin = confidence_multiplier * std
+
+        plt.plot(x, mean, label=name)
+
+        plt.fill_between(
+            x,
+            mean - margin,
+            mean + margin,
+            alpha=0.15
+        )
+
+    plt.xlabel("Steps")
+    plt.ylabel("Average Cumulative Regret")
+    plt.title("UCB1: Exploration Parameter Sweep (95% CI)")
+    plt.xlim(0, steps)
     plt.legend()
     plt.grid(True)
     plt.tight_layout()
