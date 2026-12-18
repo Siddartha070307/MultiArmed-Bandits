@@ -128,6 +128,12 @@ if __name__ == "__main__":
         "epsilon_min": 0.01
     }
 }
+    ucb_configs = {
+    "UCB c=0.5": {"c": 0.5},
+    "UCB c=1.0": {"c": 1.0},
+    "UCB c=1.41": {"c": 1.41},
+    "UCB c=2.0": {"c": 2.0}
+}
 
     algorithms = {
         "Epsilon-Greedy": (
