@@ -1,6 +1,41 @@
 
 import numpy as np
 
+class NonStationaryBanditEnv:
+    def __init__(self, k=10, seed=0, drift_std=0.01):
+        self.rng = np.random.default_rng(seed)
+
+        self.k = k
+        self.drift_std = drift_std
+
+        self.probs = self.rng.uniform(0, 1, size=k)
+
+        self.best_prob = self.probs.max()
+        self.best_arm = self.probs.argmax()
+
+    def pull(self, arm):
+        if not 0 <= arm < self.k:
+            raise ValueError("Invalid arm index")
+
+        reward = 1 if self.rng.random() < self.probs[arm] else 0
+
+        return reward
+
+    def step(self):
+        changes = self.rng.normal(
+            0,
+            self.drift_std,
+            size=self.k
+        )
+
+        self.probs = np.clip(
+            self.probs + changes,
+            0,
+            1
+        )
+
+        self.best_prob = self.probs.max()
+        self.best_arm = self.probs.argmax()
 
 class BanditEnv:
     def __init__(self, k=10, seed=0, probs=None):
