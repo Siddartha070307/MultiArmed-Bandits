@@ -455,7 +455,7 @@ if __name__ == "__main__":
 
     nonstationary_env_kwargs = {
         "k": 10,
-        "drift_std": 0.01
+        "drift_std": 0.10
     }
 
     nonstationary_algorithms = {
