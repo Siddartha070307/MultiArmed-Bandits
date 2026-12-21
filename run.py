@@ -464,10 +464,12 @@ if __name__ == "__main__":
             "epsilon": 0.1
         },
 
-        "Constant Alpha (0.1)": {
+        "Alpha =0.01": {
             "epsilon": 0.1,
-            "alpha": 0.1
-        }
+            "alpha": 0.01
+        },
+        "Alpha = 0.1":{"epsilon": 0.1, "alpha": 0.1},
+        "Alpha = 0.5": {"epsilon": 0.1, "alpha": 0.5}
     }
 
     nonstationary_results = {}
