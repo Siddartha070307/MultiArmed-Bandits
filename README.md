@@ -1,84 +1,142 @@
-A pure NumPy implementation of three classic bandit algorithms, built to learn the exploration vs. exploitation trade-off by measuring it.
+# Multi-Armed Bandits from Scratch
 
-Status: Part 1 (core bandits) complete. Part 2 (analysis), Part 3 (LLM router simulation) and the final write-up are still to do.
+Pure NumPy implementations of epsilon-greedy, UCB1 and Thompson sampling, built to learn the exploration vs. exploitation trade-off by measuring it.
 
-The problem
+**Status:** Part 1 (core bandits) and Part 2 (analysis) are done. Part 3 (LLM router simulation) is next. Gaps in Part 2 are listed under [Known limitations](#known-limitations).
 
-An agent faces K slot machines (arms). Each arm pays 1 with a hidden probability and 0 otherwise. Each step, the agent pulls one arm and sees only that arm's reward. It has to find the best arm while losing as little reward as possible along the way.
+## The problem
 
-Exploit: pull the arm that currently looks best.
-Explore: pull other arms in case the estimates are wrong.
+An agent faces K slot machines (arms). Each arm pays 1 with a hidden probability and 0 otherwise. Each step the agent pulls one arm and sees only that arm's reward. It has to find the best arm while losing as little reward as possible.
 
-Performance is measured by regret: on each step, best_prob - prob_of_chosen_arm, summed over time. Lower cumulative regret is better.
+- **Exploit:** pull the arm that currently looks best.
+- **Explore:** pull other arms in case the estimates are wrong.
 
-Project structure
-File	Purpose
-env.py	BanditEnv: K Bernoulli arms with hidden probabilities, seeded for reproducibility
-agents.py	EpsilonGreedy, UCB1, ThompsonSampling, all with the same interface
-run.py	run_experiment() runs an agent over many seeds and plots the results
-test_agents.py, test_ucb.py, test_thompson.py	Single-run sanity checks for each agent
-Setup and usage
-bash
+Performance is measured by **regret**: on each step, `best_prob - prob_of_chosen_arm`, summed over time. Lower cumulative regret is better. This is pseudo-regret (it uses the true probability of the chosen arm, not the sampled reward), so it is less noisy than reward-based regret.
+
+## Project structure
+
+| File | Purpose |
+|---|---|
+| `env.py` | `BanditEnv` (stationary, optional hand-set `probs`) and `NonStationaryBanditEnv` (arm probabilities drift every step) |
+| `agents.py` | `EpsilonGreedy` (fixed or decaying ε, sample-average or constant step size), `UCB1`, `ThompsonSampling` |
+| `run.py` | `run_experiment()` and `run_nonstationary_experiment()` run an agent over many seeds; the `__main__` block runs every experiment below and plots six figures with 95% confidence bands |
+| `test_agents.py`, `test_ucb.py`, `test_thompson.py` | Single-run sanity checks for each agent |
+
+## Setup and usage
+
+```bash
 python -m venv .venv
 .venv\Scripts\activate        # Windows (use source .venv/bin/activate on Mac/Linux)
 pip install numpy matplotlib
 
-python env.py                 # env sanity test
-python test_agents.py         # epsilon-greedy sanity check
-python run.py                 # full comparison and plots
-Implementation
-Environment (env.py)
-BanditEnv(k=10, seed=0) draws K arm probabilities from Uniform(0, 1) using np.random.default_rng(seed).
-pull(arm) returns a Bernoulli reward (1 or 0).
-Stores best_prob and best_arm, which only the runner uses to compute regret. Agents never see them.
-Agents (agents.py)
+python env.py                 # env sanity tests
+python test_agents.py         # single-run sanity checks (also test_ucb.py, test_thompson.py)
+python run.py                 # all experiments, 200 seeds x 5000 steps, six plots
+```
 
-All agents expose select_arm() and update(arm, reward). Each has its own random generator, separate from the environment's, so an agent's choices never alter the env's reward draws.
+## Implementation
 
-Epsilon-greedy: with probability ε pick a random arm, otherwise the arm with the highest estimate Q. Ties are broken randomly, because plain argmax on an all-zero Q always picks arm 0.
-UCB1: pull every arm once, then pick argmax(Q + c * sqrt(ln(t) / N)). The bonus is large for rarely pulled arms and shrinks as an arm is sampled more.
-Thompson sampling: keep a Beta(alpha, beta) belief per arm (starting at Beta(1, 1)), sample from each, pick the highest sample. A reward of 1 adds to alpha, a reward of 0 adds to beta.
+### Environments (`env.py`)
+- `BanditEnv(k=10, seed=0, probs=None)`: Bernoulli arms. Probabilities are drawn from Uniform(0, 1) with `np.random.default_rng(seed)`, or set by hand with `probs` (validated to be a non-empty 1D array in [0, 1]). Stores `k`, `best_prob`, `best_arm`.
+- `NonStationaryBanditEnv(k=10, seed=0, drift_std=0.01)`: same arms, but `step()` adds Gaussian noise (std `drift_std`) to every arm's probability, clipped to [0, 1], and recomputes `best_prob` and `best_arm`. The runner calls `step()` after each pull, and measures regret against the best arm at the time of the pull.
 
-Estimates use the incremental average: N[a] += 1; Q[a] += (r - Q[a]) / N[a].
+### Agents (`agents.py`)
+All agents expose `select_arm()` and `update(arm, reward)` and use their own random generator, separate from the environment's.
 
-Runner (run.py)
+- **Epsilon-greedy:** random arm with probability ε, otherwise the highest `Q`, with random tie-breaking. Options: `decay=True` uses ε_t = max(ε_min, 1/√(t+1)); `alpha=<value>` replaces the `1/N` step with a constant step size, so old rewards fade (for drifting arms).
+- **UCB1:** pull every arm once, then `argmax(Q + c * sqrt(ln(t) / N))`. `c` is a constructor argument.
+- **Thompson sampling:** Beta(alpha, beta) belief per arm starting at Beta(1, 1); sample each, pick the highest. Reward 1 adds to `alpha`, reward 0 adds to `beta`.
 
-For each seed, run_experiment() creates a fresh environment and a fresh agent, plays all steps, and records cumulative regret and the percentage of optimal-arm picks. Results are averaged across seeds. Every agent sees the same environments (same seeds), so the comparison is fair. Agent seeds are offset (seed + 10000) so agent randomness is independent of environment randomness.
+### Runner (`run.py`)
+For each seed, creates a fresh environment and a fresh agent, plays all steps and records cumulative regret, cumulative optimal-pick %, and instantaneous optimal-pick (1 if this step chose the current best arm). Results are averaged over seeds, with the standard deviation across seeds kept for confidence bands (`1.96 * std / sqrt(seeds)`). Agent seeds are offset by 10,000 so agent randomness is independent of environment randomness.
 
-Regret is pseudo-regret: it uses the true probability of the chosen arm, not the sampled reward, so it has less noise than regret computed from rewards.
+Note: with a fixed `probs`, every seed has the *same* arms, and only the reward luck and the agent's choices differ across seeds. With the default uniform draw, each seed has different arms.
 
-Results
+## Part 1 results: random arms
 
-Setup: K = 10, 5,000 steps, Bernoulli arms drawn from Uniform(0, 1), averaged over 100 seeds. Settings: ε = 0.1, UCB c = 1.
+Setup: K = 10, arms drawn from Uniform(0, 1), 5,000 steps, 200 seeds, ε = 0.1, UCB `c = 1`.
 
-Agent	Regret at 1,000	Regret at 5,000	Regret growth per step (last 1,000)	Optimal-arm % (cumulative, at 5,000)
-Epsilon-greedy (ε = 0.1)	72.4	256.1	0.0445	73.1
-UCB1 (c = 1)	88.6	165.3	0.0119	71.5
-Thompson sampling	24.8	34.8	0.0018	88.8
+| Agent | Regret at 1,000 | Regret at 5,000 (95% CI) | Regret growth per step (last 1,000) | Optimal-arm % (last 500 steps) |
+|---|---|---|---|---|
+| Epsilon-greedy (ε = 0.1) | 72.0 | 249.9 (±10.3) | 0.0430 | 81.0 |
+| UCB1 (c = 1) | 87.7 | 166.0 (±4.3) | 0.0124 | 80.6 |
+| Thompson sampling | 26.3 | 36.7 (±2.7) | 0.0016 | 93.9 |
 
-(run.py defaults to 200 seeds, so rerun it and update these numbers if you want the final figures.)
+- Epsilon-greedy regret keeps growing at a steady rate. A fixed ε wastes roughly ε × (K−1)/K of pulls on non-best arms forever.
+- UCB1 bends over and Thompson is nearly flat, consistent with logarithmic regret.
+- Epsilon-greedy beats UCB1 at 1,000 steps and loses by 5,000. UCB1 only pays off once its bonus has had time to shrink.
+- Single-run check (1,000 steps, seed 42): epsilon-greedy with ε = 0.1 picked the best arm 90.2% of the time, matching the expected ceiling of about 91%. UCB with `c = 2` picked it only 29.8% of the time because it over-explores at that horizon, which motivated the `c` sweep below.
 
-What this shows
-Epsilon-greedy regret keeps growing linearly. A fixed ε wastes roughly ε × (K−1)/K of its pulls on non-best arms forever, no matter how much it has learned.
-UCB1 and Thompson flatten out, consistent with logarithmic regret.
-Thompson sampling wins in this setup, with far lower regret than the other two.
-Horizon matters. At 1,000 steps epsilon-greedy has lower regret than UCB1 (72 vs. 89). UCB1 only wins once the run is long enough for its exploration bonus to shrink.
-Single-run sanity checks (1,000 steps, seed 42)
-Epsilon-greedy (ε = 0.1): pull counts sum to 1,000, best arm (arm 5) pulled most, 90.2% optimal picks. This matches the expected ceiling of about 91% (exploit 90% of the time, plus 1 in 10 random pulls landing on the best arm).
-UCB1 with c = 2: arm 5 identified correctly, but only 29.8% optimal picks. At this horizon c = 2 over-explores for rewards in [0, 1], which is why the runner uses c = 1.
-Rarely pulled arms have noisy estimates (for example 0.75 from 4 pulls against a true value of 0.45). That uncertainty is exactly what UCB and Thompson sampling account for.
-Design notes
-Reproducibility: everything is seeded with np.random.default_rng. The same seed always gives the same arms.
-Random tie-breaking is used in every agent that takes an argmax.
-Separate random generators for the env and each agent.
-Known limitations (to address in Part 2)
-The environment has no way to set hand-made arm probabilities yet, so close-mean arms can't be tested.
-The "% optimal" curve is cumulative, which hides late-stage behavior. An instantaneous version is needed.
-No confidence bands across seeds yet.
-Only stationary arms are supported. Epsilon-greedy uses a 1/N step size, so it cannot track drifting arms.
-UCB c and ε have not been systematically swept. c = 1 was chosen after seeing c = 2 over-explore in one run.
+## Part 2 results: analysis
 
-References
-Sutton & Barto, Reinforcement Learning: An Introduction, Chapter 2
-Auer, Cesa-Bianchi, Fischer (2002), Finite-time Analysis of the Multiarmed Bandit Problem (UCB1)
-Thompson (1933); Russo et al., A Tutorial on Thompson Sampling
+All Part 2 numbers: 5,000 steps, 200 seeds, mean cumulative regret with 95% CI on the final value.
+
+### Hard environment: close means
+Arms: nine at 0.50 and one at 0.55 (`probs=[0.5]*9 + [0.55]`). Always picking uniformly at random would give about 225 regret at 5,000 steps (0.045 per step), so that is the baseline to compare against.
+
+| Agent | Regret at 1,000 | Regret at 5,000 (95% CI) | Growth per step (last 1,000) | Optimal-arm % (last 500 steps) |
+|---|---|---|---|---|
+| Epsilon-greedy, ε = 0.01 | 42.9 | 181.4 (±13.1) | 0.0310 | 38.7 |
+| Epsilon-greedy, ε = 0.1 | 39.0 | 144.3 (±12.3) | 0.0219 | 56.7 |
+| Epsilon-greedy, ε = 0.3 | 39.7 | 140.0 (±7.8) | 0.0197 | 61.3 |
+| Epsilon-greedy, decaying ε | 35.8 | 137.5 (±14.8) | 0.0233 | 53.8 |
+| UCB1, c = 0.5 | 38.5 | 142.5 (±5.3) | 0.0199 | 62.9 |
+| UCB1, c = 1.0 | 42.9 | 198.3 (±2.0) | 0.0366 | 27.9 |
+| UCB1, c = 1.41 | 43.5 | 207.7 (±1.2) | 0.0399 | 20.6 |
+| UCB1, c = 2.0 | 44.1 | 214.0 (±0.8) | 0.0420 | 16.1 |
+| Thompson sampling | 40.9 | 153.1 (±5.5) | 0.0216 | 58.9 |
+
+What this shows:
+- **Nobody has converged at 5,000 steps.** Every agent is still accumulating regret at a steady rate. A back-of-envelope check: telling a 0.55 arm from a 0.50 arm with a standard error of about 0.025 takes roughly 800 pulls of each arm, so about 8,000 pulls across 10 arms, which is more than the 5,000 steps available.
+- **UCB's `c` matters a lot here.** Smaller `c` is clearly better (0.5 beats 1.0 beats 1.41 beats 2.0). With `c ≥ 1` the bonus is larger than the 0.05 gap between arms, so UCB keeps exploring and ends up near the random-play baseline of about 225.
+- **Epsilon-greedy ε = 0.1, ε = 0.3 and decaying ε are not distinguishable** at this horizon (their confidence intervals overlap). ε = 0.01 is clearly worse, which is consistent with too little exploration to find the one better arm.
+- **Thompson sampling, which won in Part 1, is only middle of the pack here.** Which agent wins depends on the problem.
+
+### Non-stationary environment
+Arms start uniform in [0, 1] and drift by Gaussian noise with std 0.01 per step (clipped to [0, 1]). Regret is measured against whichever arm is best at the time of each pull.
+
+| Agent | Regret at 1,000 | Regret at 5,000 (95% CI) | Growth per step (last 1,000) | Optimal-arm % (last 500 steps) |
+|---|---|---|---|---|
+| Epsilon-greedy, sample average (ε = 0.1) | 106.0 | 753.9 (±35.5) | 0.1839 | 25.5 |
+| Epsilon-greedy, constant α = 0.01 | 262.9 | 1226.6 (±58.0) | 0.2194 | 22.6 |
+| Epsilon-greedy, constant α = 0.1 | 147.5 | 452.4 (±10.9) | 0.0729 | 53.2 |
+| Epsilon-greedy, constant α = 0.5 | 106.7 | 504.1 (±7.0) | 0.0973 | 51.0 |
+
+Supplementary run (not in `run.py`; same environment and settings):
+
+| Agent | Regret at 1,000 | Regret at 5,000 (95% CI) | Growth per step (last 1,000) | Optimal-arm % (last 500 steps) |
+|---|---|---|---|---|
+| UCB1 (c = 1) | 95.9 | 340.0 (±14.1) | 0.0664 | 49.4 |
+| Thompson sampling | 70.7 | 553.0 (±27.3) | 0.1451 | 29.1 |
+
+What this shows:
+- **The sample-average agent degrades over time.** It is the second-best epsilon-greedy variant at 1,000 steps (106) and the worst of the sensible ones later, with regret growth getting steeper. With a `1/N` step size, each new reward counts for less as `N` grows, so the estimates stop following the drift.
+- **Step size has a sweet spot.** α = 0.1 was best, α = 0.5 close behind (noisier estimates), and α = 0.01 was the worst of all: it starts from `Q = 0` and moves only 1% per update, so it is too slow to learn the arms in the first place.
+- **Thompson sampling also degrades.** Like the sample-average agent, its Beta counts never forget, and its regret growth (0.145 per step) is similar.
+- **UCB1 (c = 1) had the lowest regret in this supplementary run**, ahead of every epsilon-greedy variant. I haven't investigated why; it is a result worth understanding in Part 4.
+
+## Design notes
+- Everything is seeded with `np.random.default_rng`, so any run is reproducible.
+- Random tie-breaking is used in every agent that takes an argmax.
+- Separate random generators for the environment and each agent.
+- All agents in a comparison see the same environment seeds.
+
+## Known limitations
+- **No 50,000-step runs.** The long-horizon comparison (does the ε ranking change?) is not implemented.
+- **Sweeps use only the close-means environment.** The ε and `c` sweeps were not repeated on the random-arm environment.
+- **UCB1 and Thompson are not in the non-stationary experiment in `run.py`.** The numbers above for them come from a separate supplementary run, and there is no sliding-window or discounted variant of either.
+- **Only one drift level** (`drift_std = 0.01`) was tested.
+- Plots are only shown with `plt.show()`, not saved, so they are not embedded in this README.
+- The confidence bands only reflect variation across seeds for one configuration, not variation in the choice of settings.
+
+## Roadmap
+- [x] **Part 1:** environment, three agents, multi-seed runner, regret and optimal-arm plots
+- [x] **Part 2:** ε sweep, decaying ε, UCB `c` sweep, close-means arms, non-stationary arms, confidence bands
+- [ ] **Part 2 leftovers:** 50,000-step runs, sweeps on random arms, UCB/Thompson inside `run.py`'s non-stationary runner, save plots as PNG
+- [ ] **Part 3:** LLM router simulation (arms are models, reward = quality minus cost), optional LinUCB extension
+- [ ] **Part 4:** final write-up: which agent wins in which setting
+
+## References
+- Sutton & Barto, *Reinforcement Learning: An Introduction*, Chapter 2
+- Auer, Cesa-Bianchi, Fischer (2002), *Finite-time Analysis of the Multiarmed Bandit Problem* (UCB1)
+- Russo et al., *A Tutorial on Thompson Sampling*
