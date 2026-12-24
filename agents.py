@@ -164,3 +164,23 @@ class RouterUCB1(UCB1):
         reward = quality - lam * cost
 
         super().update(arm, reward)
+
+class RouterThompsonSampling(ThompsonSampling):
+
+    def __init__(self, k, costs, lam=1.0, seed=None):
+        super().__init__(k, seed)
+
+        self.costs = np.asarray(costs, dtype=float)
+        self.lam = lam
+
+    def select_arm(self):
+
+        samples = self.rng.beta(self.alpha, self.beta)
+
+        adjusted_samples = samples - self.lam * self.costs
+
+        best_arms = np.flatnonzero(
+            adjusted_samples == np.max(adjusted_samples)
+        )
+
+        return self.rng.choice(best_arms)
