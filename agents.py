@@ -149,3 +149,10 @@ class ThompsonSampling:
             self.alpha[arm] += 1
         else:
             self.beta[arm] += 1
+class RouterEpsilonGreedy(EpsilonGreedy):
+
+    def update(self, arm, quality, cost, lam):
+
+        reward = quality - lam * cost
+
+        super().update(arm, reward)

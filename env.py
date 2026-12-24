@@ -98,3 +98,55 @@ if __name__ == "__main__":
     print("Number of arms:", env3.k)
     print("Best arm:", env3.best_arm)
     print("Best probability:", env3.best_prob)
+
+
+class RouterEnv:
+    def __init__(self, quality_probs=None, costs=None, lam=1.0, seed=0):
+
+        self.rng = np.random.default_rng(seed)
+
+        if quality_probs is None:
+            quality_probs = [0.60, 0.80, 0.92]
+
+        if costs is None:
+            costs = [0.05, 0.20, 0.50]
+
+        self.quality_probs = np.asarray(quality_probs, dtype=float)
+        self.costs = np.asarray(costs, dtype=float)
+        self.lam = lam
+
+        if self.quality_probs.ndim != 1 or len(self.quality_probs) == 0:
+            raise ValueError("quality_probs must be a non-empty 1D array")
+
+        if self.costs.ndim != 1 or len(self.costs) != len(self.quality_probs):
+            raise ValueError("costs must match quality_probs")
+
+        if np.any((self.quality_probs < 0) | (self.quality_probs > 1)):
+            raise ValueError("Quality probabilities must be between 0 and 1")
+
+        if np.any(self.costs < 0):
+            raise ValueError("Costs cannot be negative")
+
+        if lam < 0:
+            raise ValueError("Lambda cannot be negative")
+
+        self.k = len(self.quality_probs)
+
+        self.expected_rewards = (
+            self.quality_probs - self.lam * self.costs
+        )
+
+        self.best_arm = np.argmax(self.expected_rewards)
+        self.best_reward = np.max(self.expected_rewards)
+
+    def pull(self, arm):
+
+        if not 0 <= arm < self.k:
+            raise ValueError("Invalid arm index")
+
+        quality = int(
+            self.rng.random() < self.quality_probs[arm]
+        )
+
+        return quality
+
