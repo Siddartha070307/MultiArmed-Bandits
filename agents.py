@@ -156,3 +156,11 @@ class RouterEpsilonGreedy(EpsilonGreedy):
         reward = quality - lam * cost
 
         super().update(arm, reward)
+
+class RouterUCB1(UCB1):
+
+    def update(self, arm, quality, cost, lam):
+
+        reward = quality - lam * cost
+
+        super().update(arm, reward)
