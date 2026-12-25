@@ -67,39 +67,6 @@ class BanditEnv:
             return 0
 
 
-if __name__ == "__main__":
-    env = BanditEnv(k=10, seed=42)
-
-    print("Arm Probabilities")
-    print(env.probs)
-    print("Number of arms:", env.k)
-
-    n_pulls = 10_000
-
-    rewards = [env.pull(0) for i in range(n_pulls)]
-    average_reward = np.mean(rewards)
-
-    print("\nArm 0:")
-    print("True probability:", env.probs[0])
-    print("Average reward:", average_reward)
-
-    env2 = BanditEnv(k=10, seed=42)
-
-    print("\nReproducibility test:")
-    print("Probabilities identical:", np.array_equal(
-        env.probs, env2.probs
-    ))
-
-    # Manual probability test
-    env3 = BanditEnv(probs=[0.2, 0.5, 0.8, 0.9], seed=42)
-
-    print("\nManual probabilities test:")
-    print("Probabilities:", env3.probs)
-    print("Number of arms:", env3.k)
-    print("Best arm:", env3.best_arm)
-    print("Best probability:", env3.best_prob)
-
-
 class RouterEnv:
     def __init__(self, quality_probs=None, costs=None, lam=1.0, seed=0):
 
@@ -149,4 +116,37 @@ class RouterEnv:
         )
 
         return quality
+
+
+if __name__ == "__main__":
+    env = BanditEnv(k=10, seed=42)
+
+    print("Arm Probabilities")
+    print(env.probs)
+    print("Number of arms:", env.k)
+
+    n_pulls = 10_000
+
+    rewards = [env.pull(0) for i in range(n_pulls)]
+    average_reward = np.mean(rewards)
+
+    print("\nArm 0:")
+    print("True probability:", env.probs[0])
+    print("Average reward:", average_reward)
+
+    env2 = BanditEnv(k=10, seed=42)
+
+    print("\nReproducibility test:")
+    print("Probabilities identical:", np.array_equal(
+        env.probs, env2.probs
+    ))
+
+    # Manual probability test
+    env3 = BanditEnv(probs=[0.2, 0.5, 0.8, 0.9], seed=42)
+
+    print("\nManual probabilities test:")
+    print("Probabilities:", env3.probs)
+    print("Number of arms:", env3.k)
+    print("Best arm:", env3.best_arm)
+    print("Best probability:", env3.best_prob)
 

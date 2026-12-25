@@ -1,0 +1,53 @@
+{
+  "steps": 200,
+  "seeds": 3,
+  "env_kwargs": {
+    "probs": [
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.5,
+      0.55
+    ]
+  },
+  "agents": {
+    "Epsilon-Greedy": {
+      "final_regret": 9.800000000000006,
+      "final_regret_ci95": 0.20400326794768392,
+      "regret_at_1000": null,
+      "growth_per_step_last_1000": 0.048994974874371884,
+      "optimal_pct": 1.9999999999999998,
+      "optimal_pct_last_500": 1.9999999999999998,
+      "final_cumulative_optimal_pct": 2.0,
+      "cost": null,
+      "quality": null
+    },
+    "UCB1": {
+      "final_regret": 8.64999999999999,
+      "final_regret_ci95": 0.596110727969234,
+      "regret_at_1000": null,
+      "growth_per_step_last_1000": 0.043299832495812346,
+      "optimal_pct": 13.499999999999998,
+      "optimal_pct_last_500": 13.499999999999998,
+      "final_cumulative_optimal_pct": 13.5,
+      "cost": null,
+      "quality": null
+    },
+    "Thompson Sampling": {
+      "final_regret": 8.983333333333327,
+      "final_regret_ci95": 0.9967348917563148,
+      "regret_at_1000": null,
+      "growth_per_step_last_1000": 0.044974874371859264,
+      "optimal_pct": 10.166666666666666,
+      "optimal_pct_last_500": 10.166666666666666,
+      "final_cumulative_optimal_pct": 10.166666666666666,
+      "cost": null,
+      "quality": null
+    }
+  }
+}

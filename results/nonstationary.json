@@ -1,0 +1,76 @@
+{
+  "steps": 200,
+  "seeds": 3,
+  "env_kwargs": {
+    "k": 10,
+    "drift_std": 0.01
+  },
+  "agents": {
+    "Sample Average": {
+      "final_regret": 21.38868132212637,
+      "final_regret_ci95": 8.109870773670947,
+      "regret_at_1000": null,
+      "growth_per_step_last_1000": 0.10561639213370348,
+      "optimal_pct": 36.33333333333333,
+      "optimal_pct_last_500": 36.33333333333333,
+      "final_cumulative_optimal_pct": 36.333333333333336,
+      "cost": null,
+      "quality": null
+    },
+    "Alpha = 0.01": {
+      "final_regret": 43.34465532329714,
+      "final_regret_ci95": 21.105172601297152,
+      "regret_at_1000": null,
+      "growth_per_step_last_1000": 0.2159479197777777,
+      "optimal_pct": 4.166666666666667,
+      "optimal_pct_last_500": 4.166666666666667,
+      "final_cumulative_optimal_pct": 4.166666666666667,
+      "cost": null,
+      "quality": null
+    },
+    "Alpha = 0.1": {
+      "final_regret": 43.34465532329714,
+      "final_regret_ci95": 21.105172601297152,
+      "regret_at_1000": null,
+      "growth_per_step_last_1000": 0.2159479197777777,
+      "optimal_pct": 4.166666666666667,
+      "optimal_pct_last_500": 4.166666666666667,
+      "final_cumulative_optimal_pct": 4.166666666666667,
+      "cost": null,
+      "quality": null
+    },
+    "Alpha = 0.5": {
+      "final_regret": 21.6201427223353,
+      "final_regret_ci95": 5.707109510340661,
+      "regret_at_1000": null,
+      "growth_per_step_last_1000": 0.1067795147478187,
+      "optimal_pct": 36.83333333333333,
+      "optimal_pct_last_500": 36.83333333333333,
+      "final_cumulative_optimal_pct": 36.833333333333336,
+      "cost": null,
+      "quality": null
+    },
+    "UCB1 (c=1)": {
+      "final_regret": 37.176747215322344,
+      "final_regret_ci95": 8.19873125801026,
+      "regret_at_1000": null,
+      "growth_per_step_last_1000": 0.1843710736447387,
+      "optimal_pct": 30.499999999999993,
+      "optimal_pct_last_500": 30.499999999999993,
+      "final_cumulative_optimal_pct": 30.5,
+      "cost": null,
+      "quality": null
+    },
+    "Thompson Sampling": {
+      "final_regret": 27.508662117552834,
+      "final_regret_ci95": 7.319881409536275,
+      "regret_at_1000": null,
+      "growth_per_step_last_1000": 0.13602001285070695,
+      "optimal_pct": 27.666666666666668,
+      "optimal_pct_last_500": 27.666666666666668,
+      "final_cumulative_optimal_pct": 27.666666666666668,
+      "cost": null,
+      "quality": null
+    }
+  }
+}

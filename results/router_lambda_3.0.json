@@ -1,0 +1,53 @@
+{
+  "lam": 3.0,
+  "best_arm": 0,
+  "steps": 200,
+  "seeds": 3,
+  "agents": {
+    "RouterEpsilonGreedy": {
+      "final_regret": 12.409999999999997,
+      "final_regret_ci95": 7.571318736741526,
+      "regret_at_1000": null,
+      "growth_per_step_last_1000": 0.06194304857621438,
+      "optimal_pct": 83.5,
+      "optimal_pct_last_500": 83.5,
+      "final_cumulative_optimal_pct": 83.5,
+      "cost": 16.550000000000065,
+      "total_cost": 16.550000000000065,
+      "total_cost_ci95": 4.148538055749318,
+      "quality": 0.605,
+      "average_quality": 0.605,
+      "average_quality_ci95": 0.02993949454037818
+    },
+    "RouterUCB1": {
+      "final_regret": 13.786666666666667,
+      "final_regret_ci95": 3.544608806499119,
+      "regret_at_1000": null,
+      "growth_per_step_last_1000": 0.0671356783919598,
+      "optimal_pct": 78.66666666666666,
+      "optimal_pct_last_500": 78.66666666666666,
+      "final_cumulative_optimal_pct": 78.66666666666667,
+      "cost": 17.600000000000055,
+      "total_cost": 17.600000000000055,
+      "total_cost_ci95": 1.959999999999994,
+      "quality": 0.6183333333333333,
+      "average_quality": 0.6183333333333333,
+      "average_quality_ci95": 0.02791041223470396
+    },
+    "RouterThompsonSampling": {
+      "final_regret": 1.6666666666666667,
+      "final_regret_ci95": 1.07104829230266,
+      "regret_at_1000": null,
+      "growth_per_step_last_1000": 0.008375209380234507,
+      "optimal_pct": 96.66666666666666,
+      "optimal_pct_last_500": 96.66666666666666,
+      "final_cumulative_optimal_pct": 96.66666666666667,
+      "cost": 11.000000000000023,
+      "total_cost": 11.000000000000023,
+      "total_cost_ci95": 0.6426289753816068,
+      "quality": 0.5766666666666667,
+      "average_quality": 0.5766666666666667,
+      "average_quality_ci95": 0.02673881905478329
+    }
+  }
+}

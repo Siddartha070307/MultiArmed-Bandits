@@ -1,0 +1,53 @@
+{
+  "steps": 200,
+  "seeds": 3,
+  "env_kwargs": {
+    "k": 10
+  },
+  "agents": {
+    "UCB c=0.5": {
+      "final_regret": 14.717814820111306,
+      "final_regret_ci95": 1.3670537033931665,
+      "regret_at_1000": null,
+      "growth_per_step_last_1000": 0.07151211688488422,
+      "optimal_pct": 56.33333333333332,
+      "optimal_pct_last_500": 56.33333333333332,
+      "final_cumulative_optimal_pct": 56.333333333333336,
+      "cost": null,
+      "quality": null
+    },
+    "UCB c=1.0": {
+      "final_regret": 33.573166546315726,
+      "final_regret_ci95": 2.5818563689410086,
+      "regret_at_1000": null,
+      "growth_per_step_last_1000": 0.1662626280718411,
+      "optimal_pct": 35.33333333333333,
+      "optimal_pct_last_500": 35.33333333333333,
+      "final_cumulative_optimal_pct": 35.333333333333336,
+      "cost": null,
+      "quality": null
+    },
+    "UCB c=1.41": {
+      "final_regret": 45.52678103639505,
+      "final_regret_ci95": 4.305135895907504,
+      "regret_at_1000": null,
+      "growth_per_step_last_1000": 0.2263310425948528,
+      "optimal_pct": 20.833333333333332,
+      "optimal_pct_last_500": 20.833333333333332,
+      "final_cumulative_optimal_pct": 20.833333333333332,
+      "cost": null,
+      "quality": null
+    },
+    "UCB c=2.0": {
+      "final_regret": 53.95237325083003,
+      "final_regret_ci95": 8.008940524272788,
+      "regret_at_1000": null,
+      "growth_per_step_last_1000": 0.26867070196387277,
+      "optimal_pct": 20.833333333333336,
+      "optimal_pct_last_500": 20.833333333333336,
+      "final_cumulative_optimal_pct": 20.833333333333332,
+      "cost": null,
+      "quality": null
+    }
+  }
+}

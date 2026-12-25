@@ -1,0 +1,53 @@
+{
+  "steps": 200,
+  "seeds": 3,
+  "env_kwargs": {
+    "k": 10
+  },
+  "agents": {
+    "Epsilon = 0.01": {
+      "final_regret": 19.150382915796136,
+      "final_regret_ci95": 13.787453758450601,
+      "regret_at_1000": null,
+      "growth_per_step_last_1000": 0.0943686614486269,
+      "optimal_pct": 29.666666666666668,
+      "optimal_pct_last_500": 29.666666666666668,
+      "final_cumulative_optimal_pct": 29.666666666666668,
+      "cost": null,
+      "quality": null
+    },
+    "Epsilon = 0.1": {
+      "final_regret": 14.425301044027256,
+      "final_regret_ci95": 7.789432181972617,
+      "regret_at_1000": null,
+      "growth_per_step_last_1000": 0.07062453143973807,
+      "optimal_pct": 55.833333333333336,
+      "optimal_pct_last_500": 55.833333333333336,
+      "final_cumulative_optimal_pct": 55.833333333333336,
+      "cost": null,
+      "quality": null
+    },
+    "Epsilon = 0.3": {
+      "final_regret": 32.68584286823073,
+      "final_regret_ci95": 7.685485073096707,
+      "regret_at_1000": null,
+      "growth_per_step_last_1000": 0.16238604814427812,
+      "optimal_pct": 31.333333333333336,
+      "optimal_pct_last_500": 31.333333333333336,
+      "final_cumulative_optimal_pct": 31.333333333333332,
+      "cost": null,
+      "quality": null
+    },
+    "Decaying Epsilon": {
+      "final_regret": 23.111337347122973,
+      "final_regret_ci95": 11.109714682149813,
+      "regret_at_1000": null,
+      "growth_per_step_last_1000": 0.1142729550733849,
+      "optimal_pct": 48.5,
+      "optimal_pct_last_500": 48.5,
+      "final_cumulative_optimal_pct": 48.5,
+      "cost": null,
+      "quality": null
+    }
+  }
+}
