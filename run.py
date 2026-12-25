@@ -311,6 +311,10 @@ def run_router_experiment(
             cumulative_optimal[t] = (
                 optimal_count / (t + 1)
             ) * 100
+        all_regrets.append(regrets)
+        all_costs.append(cumulative_costs)
+        all_qualities.append(cumulative_qualities)
+        all_optimal_selections.append(cumulative_optimal)
 
 
 # ==========================================
