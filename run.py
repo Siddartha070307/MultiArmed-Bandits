@@ -260,6 +260,58 @@ def run_router_experiment(
                 seed=seed + 10000
             )
 
+        regrets = np.zeros(steps)
+        cumulative_costs = np.zeros(steps)
+        cumulative_qualities = np.zeros(steps)
+        cumulative_optimal = np.zeros(steps)
+
+        cumulative_regret = 0
+        total_cost = 0
+        total_quality = 0
+        optimal_count = 0
+
+        for t in range(steps):
+
+            # 1. Select a model
+            arm = agent.select_arm()
+
+            # 2. Observe its binary quality
+            quality = env.pull(arm)
+
+            # 3. Update the agent
+            if agent_class == RouterThompsonSampling:
+                agent.update(arm, quality)
+            else:
+                agent.update(
+                    arm,
+                    quality,
+                    env.costs[arm],
+                    lam
+                )
+
+            # 4. Calculate pseudo-regret
+            regret = (
+                env.best_reward - env.expected_rewards[arm]
+            )
+
+            cumulative_regret += regret
+
+            # 5. Track actual cost and observed quality
+            total_cost += env.costs[arm]
+            total_quality += quality
+
+            # 6. Track optimal model selections
+            optimal_pick = 1 if arm == env.best_arm else 0
+            optimal_count += optimal_pick
+
+            # 7. Store cumulative metrics
+            regrets[t] = cumulative_regret
+            cumulative_costs[t] = total_cost
+            cumulative_qualities[t] = total_quality / (t + 1)
+            cumulative_optimal[t] = (
+                optimal_count / (t + 1)
+            ) * 100
+
 
 # ==========================================
 # 3. MAIN
