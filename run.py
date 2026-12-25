@@ -1,7 +1,15 @@
 
 import numpy as np
-from env import BanditEnv, NonStationaryBanditEnv
-from agents import EpsilonGreedy, UCB1, ThompsonSampling
+from env import BanditEnv, NonStationaryBanditEnv, RouterEnv
+
+from agents import (
+    EpsilonGreedy,
+    UCB1,
+    ThompsonSampling,
+    RouterEpsilonGreedy,
+    RouterUCB1,
+    RouterThompsonSampling
+)
 import matplotlib.pyplot as plt
 
 
@@ -23,6 +31,8 @@ def run_experiment(
     all_regrets = []
     all_cumulative_optimal = []
     all_instantaneous_optimal = []
+
+    
 
     for seed in range(seeds):
 
@@ -207,6 +217,48 @@ def run_nonstationary_experiment(
             all_instantaneous_optimal, axis=0, ddof=1
         )
     }
+
+
+# ==========================================
+# 3. COST-AWARE ROUTER EXPERIMENT RUNNER
+# ==========================================
+
+def run_router_experiment(
+    agent_class,
+    agent_kwargs,
+    lam,
+    steps=5000,
+    seeds=200
+):
+    if seeds < 2:
+        raise ValueError("At least 2 seeds are required")
+
+    all_regrets = []
+    all_costs = []
+    all_qualities = []
+    all_optimal_selections = []
+
+    for seed in range(seeds):
+
+        env = RouterEnv(
+            lam=lam,
+            seed=seed
+        )
+
+        if agent_class == RouterThompsonSampling:
+            agent = agent_class(
+                k=env.k,
+                costs=env.costs,
+                lam=lam,
+                **agent_kwargs,
+                seed=seed + 10000
+            )
+        else:
+            agent = agent_class(
+                k=env.k,
+                **agent_kwargs,
+                seed=seed + 10000
+            )
 
 
 # ==========================================
