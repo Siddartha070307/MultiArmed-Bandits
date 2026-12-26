@@ -1,6 +1,6 @@
 {
-  "steps": 200,
-  "seeds": 3,
+  "steps": 5000,
+  "seeds": 200,
   "env_kwargs": {
     "probs": [
       0.5,
@@ -17,35 +17,35 @@
   },
   "agents": {
     "Epsilon-Greedy": {
-      "final_regret": 9.800000000000006,
-      "final_regret_ci95": 0.20400326794768392,
-      "regret_at_1000": null,
-      "growth_per_step_last_1000": 0.048994974874371884,
-      "optimal_pct": 1.9999999999999998,
-      "optimal_pct_last_500": 1.9999999999999998,
-      "final_cumulative_optimal_pct": 2.0,
+      "final_regret": 144.26025000000803,
+      "final_regret_ci95": 12.262219170346027,
+      "regret_at_1000": 38.97124999999957,
+      "growth_per_step_last_1000": 0.02193250000000441,
+      "optimal_pct": 56.733999999999995,
+      "optimal_pct_last_500": 56.733999999999995,
+      "final_cumulative_optimal_pct": 42.2959,
       "cost": null,
       "quality": null
     },
     "UCB1": {
-      "final_regret": 8.64999999999999,
-      "final_regret_ci95": 0.596110727969234,
-      "regret_at_1000": null,
-      "growth_per_step_last_1000": 0.043299832495812346,
-      "optimal_pct": 13.499999999999998,
-      "optimal_pct_last_500": 13.499999999999998,
-      "final_cumulative_optimal_pct": 13.5,
+      "final_regret": 198.3010000000109,
+      "final_regret_ci95": 2.0462493633668624,
+      "regret_at_1000": 42.91949999999968,
+      "growth_per_step_last_1000": 0.03662050000000835,
+      "optimal_pct": 27.888,
+      "optimal_pct_last_500": 27.888,
+      "final_cumulative_optimal_pct": 20.679600000000008,
       "cost": null,
       "quality": null
     },
     "Thompson Sampling": {
-      "final_regret": 8.983333333333327,
-      "final_regret_ci95": 0.9967348917563148,
-      "regret_at_1000": null,
-      "growth_per_step_last_1000": 0.044974874371859264,
-      "optimal_pct": 10.166666666666666,
-      "optimal_pct_last_500": 10.166666666666666,
-      "final_cumulative_optimal_pct": 10.166666666666666,
+      "final_regret": 153.11775000000233,
+      "final_regret_ci95": 5.523462654428291,
+      "regret_at_1000": 40.8852499999998,
+      "growth_per_step_last_1000": 0.02155350000000331,
+      "optimal_pct": 58.87899999999999,
+      "optimal_pct_last_500": 58.87899999999999,
+      "final_cumulative_optimal_pct": 38.75289999999998,
       "cost": null,
       "quality": null
     }
